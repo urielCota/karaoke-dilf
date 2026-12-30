@@ -243,8 +243,11 @@ def accion_admin(accion, d):
         a = estado["actual"]
         if not a:
             raise LookupError("No hay ninguna canción sonando")
+        if "posicion" in d and d.get("entrada_id") != a["entrada_id"]:
+            raise ValueError("La canción cambió, inténtalo de nuevo")
         try:
-            seg = max(-3600, min(3600, int(d.get("segundos"))))
+            # "posicion": segundo exacto (barra de avance); "segundos": salto relativo (botones).
+            valor = max(-3600, min(3600, int(d.get("posicion", d.get("segundos")))))
         except (TypeError, ValueError, OverflowError):
             raise ValueError("Segundos inválidos")
         ahora = ahora_ms()
@@ -252,7 +255,8 @@ def accion_admin(accion, d):
         if t < 0:
             raise ValueError("Espera a que termine la cuenta regresiva")
         total = a["fin"] - a["inicio"]
-        nuevo_t = max(0, min(t + seg * 1000, total - 1000))
+        destino = valor * 1000 if "posicion" in d else t + valor * 1000
+        nuevo_t = max(0, min(destino, total - 1000))
         a["inicio"] = ahora - nuevo_t
         a["fin"] = a["inicio"] + total
         a["salto"] = a.get("salto", 0) + 1  # avisa a las pantallas que solo cambió la posición
