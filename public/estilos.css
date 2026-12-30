@@ -91,8 +91,15 @@ dialog label { display: grid; gap: 6px; margin-top: 18px; font-weight: 600; }
 @media (max-width: 860px) { .rejilla { grid-template-columns: 1fr; } }
 .ahora { display: grid; gap: 10px; margin-bottom: 16px; }
 .ahora .quien { font-size: 1.5rem; font-weight: 800; }
-.ahora .progreso { height: 8px; border-radius: 4px; background: var(--bg2); overflow: hidden; }
-.ahora .progreso div { height: 100%; width: 0; background: linear-gradient(90deg, var(--acento), var(--acento2)); }
+.ahora .avance { -webkit-appearance: none; appearance: none; width: 100%; height: 28px; margin: 0; padding: 0; border: 0; background: transparent; cursor: pointer; touch-action: none; }
+.ahora .avance:disabled { cursor: default; }
+.ahora .avance::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--acento), var(--acento2)) 0 / var(--avance, 0%) 100% no-repeat, var(--bg2); }
+.ahora .avance::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -7px; border: 0; border-radius: 50%; background: var(--txt); }
+.ahora .avance::-moz-range-track { height: 8px; border-radius: 4px; background: var(--bg2); }
+.ahora .avance::-moz-range-progress { height: 8px; border-radius: 4px; background: var(--acento); }
+.ahora .avance::-moz-range-thumb { width: 22px; height: 22px; border: 0; border-radius: 50%; background: var(--txt); }
+.ahora .avance:disabled::-webkit-slider-thumb { opacity: 0; }
+.ahora .avance:disabled::-moz-range-thumb { opacity: 0; }
 .ahora .saltos button { flex: 1; white-space: nowrap; }
 .ahora .fila-bot { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .interruptor { display: flex; gap: 8px; align-items: center; color: var(--sub); margin-left: auto; cursor: pointer; }

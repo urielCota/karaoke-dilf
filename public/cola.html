@@ -22,7 +22,7 @@
         <p class="etq">Ahora</p>
         <div class="quien" id="aQuien">Nadie está cantando</div>
         <div class="sub" id="aCancion">Presiona ▶ en un turno para comenzar (cuenta regresiva de 10 s).</div>
-        <div class="progreso"><div id="aBarra"></div></div>
+        <input type="range" id="aBarra" class="avance" min="0" max="100" step="1" value="0" aria-label="Posición de la canción" disabled>
         <div class="fila-bot saltos solo-admin">
           <button class="sec" data-salto="-10">⏪ 10 s</button>
           <button class="sec" data-salto="-5">◀ 5 s</button>
@@ -156,23 +156,53 @@ function pintar() {
   $('auto').checked = estado.auto;
 }
 
+// Barra de avance: tocar o arrastrar para cambiar la posición de la canción.
+let arrastre = null; // turno que sonaba al empezar a arrastrar
+const barra = $('aBarra');
+function rellenar() {
+  barra.style.setProperty('--avance', (barra.value / barra.max) * 100 + '%');
+}
+barra.oninput = () => {
+  const a = estado && estado.actual;
+  if (!a) return;
+  arrastre = arrastre || a.entrada_id;
+  $('aTiempo').textContent = `Ir a ${K.fmt(barra.value)} / ${K.fmt((a.fin - a.inicio) / 1000)}`;
+  rellenar();
+};
+barra.onchange = () => {
+  const a = estado && estado.actual;
+  const id = arrastre || (a && a.entrada_id);
+  arrastre = null;
+  if (id) admin('saltar', { entrada_id: id, posicion: Number(barra.value) });
+};
+for (const ev of ['pointerup', 'pointercancel', 'blur']) {
+  barra.addEventListener(ev, () => setTimeout(() => { arrastre = null; }));
+}
+
 function pintarAhora() {
   const a = estado && estado.actual;
   // Solo se puede adelantar o atrasar cuando la canción ya empezó.
   botonesSalto.forEach((b) => { b.disabled = !a || K.ahora() < a.inicio; });
+  barra.disabled = !a || !pin || K.ahora() < a.inicio;
   if (!a) {
+    arrastre = null;
     $('aQuien').textContent = 'Nadie está cantando';
     $('aCancion').textContent = 'Presiona ▶ en un turno para comenzar (cuenta regresiva de 10 s).';
     $('aTiempo').textContent = '';
-    $('aBarra').style.width = '0';
+    barra.value = 0;
+    rellenar();
     return;
   }
   const t = (K.ahora() - a.inicio) / 1000;
   const total = (a.fin - a.inicio) / 1000;
   $('aQuien').textContent = '🎤 ' + a.nombre;
   $('aCancion').textContent = a.titulo + (a.artista ? ' — ' + a.artista : '');
+  if (arrastre === a.entrada_id) return; // no mover la barra mientras la arrastras
+  arrastre = null;
   $('aTiempo').textContent = t < 0 ? `Comienza en ${Math.ceil(-t)} s` : `${K.fmt(t)} / ${K.fmt(total)}`;
-  $('aBarra').style.width = t < 0 ? '0' : Math.min(100, (t / total) * 100) + '%';
+  barra.max = Math.round(total);
+  barra.value = Math.max(0, Math.min(t, total));
+  rellenar();
 }
 
 actualizarPin();
