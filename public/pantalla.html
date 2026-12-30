@@ -115,8 +115,10 @@ function alEstado(s) {
     actual = null; letra = null;
     return;
   }
-  const nuevo = !actual || actual.entrada_id !== a.entrada_id || actual.inicio !== a.inicio;
+  const salto = actual && actual.entrada_id === a.entrada_id && (actual.salto || 0) < (a.salto || 0);
+  const nuevo = !salto && (!actual || actual.entrada_id !== a.entrada_id || actual.inicio !== a.inicio);
   actual = a;
+  if (salto) moverAudio((K.ahora() - a.inicio) / 1000);
   if (nuevo) {
     letra = null; rolloDe = null; durReportada = false;
     detenerAudio();
@@ -153,6 +155,14 @@ audio.addEventListener('loadedmetadata', () => {
     K.api('/api/duracion', { entrada_id: actual.entrada_id, duracion: audio.duration }).catch(() => {});
   }
 });
+
+// Lleva el audio a la nueva posición cuando se adelanta o atrasa desde /cola.
+function moverAudio(t) {
+  if (!audio.getAttribute('src')) return;
+  reproduciendo = false;
+  audio.pause();
+  try { audio.currentTime = isFinite(audio.duration) ? Math.min(t, audio.duration) : t; } catch {}
+}
 
 function sincronizarAudio(t) {
   if (!modoAudio || !letra || !letra.audio || audio.ended) return;

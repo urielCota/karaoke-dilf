@@ -93,6 +93,7 @@ dialog label { display: grid; gap: 6px; margin-top: 18px; font-weight: 600; }
 .ahora .quien { font-size: 1.5rem; font-weight: 800; }
 .ahora .progreso { height: 8px; border-radius: 4px; background: var(--bg2); overflow: hidden; }
 .ahora .progreso div { height: 100%; width: 0; background: linear-gradient(90deg, var(--acento), var(--acento2)); }
+.ahora .saltos button { flex: 1; white-space: nowrap; }
 .ahora .fila-bot { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .interruptor { display: flex; gap: 8px; align-items: center; color: var(--sub); margin-left: auto; cursor: pointer; }
 .interruptor input { width: 18px; height: 18px; accent-color: var(--acento); }
