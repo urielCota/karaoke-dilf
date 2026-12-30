@@ -238,6 +238,24 @@ def accion_admin(accion, d):
             reproducir(sig)
     elif accion == "detener":
         terminar_actual()
+    elif accion == "saltar":
+        # Adelanta (segundos > 0) o atrasa (segundos < 0) la canción que está sonando.
+        a = estado["actual"]
+        if not a:
+            raise LookupError("No hay ninguna canción sonando")
+        try:
+            seg = max(-3600, min(3600, int(d.get("segundos"))))
+        except (TypeError, ValueError, OverflowError):
+            raise ValueError("Segundos inválidos")
+        ahora = ahora_ms()
+        t = ahora - a["inicio"]
+        if t < 0:
+            raise ValueError("Espera a que termine la cuenta regresiva")
+        total = a["fin"] - a["inicio"]
+        nuevo_t = max(0, min(t + seg * 1000, total - 1000))
+        a["inicio"] = ahora - nuevo_t
+        a["fin"] = a["inicio"] + total
+        a["salto"] = a.get("salto", 0) + 1  # avisa a las pantallas que solo cambió la posición
     elif accion == "limpiar":
         estado["cola"] = [e for e in cola if e["estado"] != "terminado"]
     else:

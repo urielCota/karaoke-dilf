@@ -5,7 +5,7 @@ Sitio de karaoke para fiestas/eventos. Funciona en la red local (Wi‑Fi) y **no
 | Página | Para quién | Qué hace |
 |---|---|---|
 | `/` | Invitados (abren con el QR) | Ven el listado de canciones, eligen una, escriben su nombre o nickname y quedan al final de la lista. Ven su lugar en la fila en vivo. |
-| `/cola` | Quien controla el evento | Lista de turnos (nombre + canción), botón ▶ para reproducir, subir/bajar, quitar, siguiente, auto‑siguiente. Las acciones piden PIN. |
+| `/cola` | Quien controla el evento | Lista de turnos (nombre + canción), botón ▶ para reproducir, subir/bajar, quitar, adelantar/atrasar la canción, siguiente, auto‑siguiente. Las acciones piden PIN. |
 | `/pantalla` | TVs / proyectores | Muestra el QR y los próximos turnos; al dar ▶ hace cuenta regresiva de **10 s** y luego la letra a pantalla completa estilo karaoke. Se puede abrir en **varias pantallas** a la vez y todas van sincronizadas. |
 
 ## Cómo arrancar
